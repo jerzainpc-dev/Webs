@@ -4,6 +4,13 @@
 // Lee GEMINI_API_KEY (y opcional GEMINI_IMAGE_MODEL) del entorno o de .env
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+// Node no usa HTTPS_PROXY por defecto; sin el proxy no se inyecta la clave.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1" } });
+  process.exit(r.status ?? 1);
+}
 
 if (fs.existsSync(".env")) {
   for (const l of fs.readFileSync(".env", "utf8").split("\n")) {
@@ -13,7 +20,7 @@ if (fs.existsSync(".env")) {
 }
 // Sin clave local: el proxy del entorno inyecta X-Goog-Api-Key (Network secret).
 const KEY = process.env.GEMINI_API_KEY || "proxy-injected";
-const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image-preview";
+const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image";
 const [prompt, out = "out.png", ...rest] = process.argv.slice(2);
 if (!prompt) { console.error('Uso: node scripts/nano.mjs "prompt" salida.png [--ref img.png]'); process.exit(1); }
 
