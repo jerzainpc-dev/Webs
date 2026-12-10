@@ -11,11 +11,11 @@ if (fs.existsSync(".env")) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-const KEY = process.env.GEMINI_API_KEY;
+// Sin clave local: el proxy del entorno inyecta X-Goog-Api-Key (Network secret).
+const KEY = process.env.GEMINI_API_KEY || "proxy-injected";
 const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image-preview";
 const [prompt, out = "out.png", ...rest] = process.argv.slice(2);
 if (!prompt) { console.error('Uso: node scripts/nano.mjs "prompt" salida.png [--ref img.png]'); process.exit(1); }
-if (!KEY) { console.error("Falta GEMINI_API_KEY"); process.exit(1); }
 
 const parts = [{ text: prompt }];
 const ri = rest.indexOf("--ref");
