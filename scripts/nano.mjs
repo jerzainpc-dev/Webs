@@ -25,8 +25,7 @@ const [prompt, out = "out.png", ...rest] = process.argv.slice(2);
 if (!prompt) { console.error('Uso: node scripts/nano.mjs "prompt" salida.png [--ref img.png]'); process.exit(1); }
 
 const parts = [{ text: prompt }];
-const ri = rest.indexOf("--ref");
-if (ri >= 0) {
+for (let ri = rest.indexOf("--ref"); ri >= 0; ri = rest.indexOf("--ref", ri + 1)) {
   const f = rest[ri + 1];
   const mime = f.endsWith(".jpg") || f.endsWith(".jpeg") ? "image/jpeg" : f.endsWith(".webp") ? "image/webp" : "image/png";
   parts.push({ inline_data: { mime_type: mime, data: fs.readFileSync(f).toString("base64") } });
