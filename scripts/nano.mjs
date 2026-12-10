@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// Genera una imagen con la API de Google (Gemini / Nano Banana).
+// Uso: node scripts/nano.mjs "prompt" salida.png [--ref imagen.png]
+// Lee GEMINI_API_KEY (y opcional GEMINI_IMAGE_MODEL) del entorno o de .env
+import fs from "node:fs";
+import path from "node:path";
+
+if (fs.existsSync(".env")) {
+  for (const l of fs.readFileSync(".env", "utf8").split("\n")) {
+    const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+}
+const KEY = process.env.GEMINI_API_KEY;
+const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image-preview";
+const [prompt, out = "out.png", ...rest] = process.argv.slice(2);
+if (!prompt) { console.error('Uso: node scripts/nano.mjs "prompt" salida.png [--ref img.png]'); process.exit(1); }
+if (!KEY) { console.error("Falta GEMINI_API_KEY"); process.exit(1); }
+
+const parts = [{ text: prompt }];
+const ri = rest.indexOf("--ref");
+if (ri >= 0) {
+  const f = rest[ri + 1];
+  const mime = f.endsWith(".jpg") || f.endsWith(".jpeg") ? "image/jpeg" : f.endsWith(".webp") ? "image/webp" : "image/png";
+  parts.push({ inline_data: { mime_type: mime, data: fs.readFileSync(f).toString("base64") } });
+}
+const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
+  body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ["IMAGE"] } }),
+});
+const j = await r.json();
+if (!r.ok) { console.error(JSON.stringify(j, null, 2)); process.exit(1); }
+const img = j.candidates?.[0]?.content?.parts?.find(p => p.inlineData || p.inline_data);
+if (!img) { console.error("Sin imagen en la respuesta:", JSON.stringify(j).slice(0, 500)); process.exit(1); }
+fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+fs.writeFileSync(out, Buffer.from((img.inlineData || img.inline_data).data, "base64"));
+console.log(`OK → ${out} (${MODEL})`);
