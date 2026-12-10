@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Genera una imagen con la API de Google (Gemini / Nano Banana).
-// Uso: node scripts/nano.mjs "prompt" salida.png [--ref imagen.png]
+// Uso: node scripts/nano.mjs "prompt" salida.png [--ref imagen.png] [--ar 4:5] [--size 1K|2K|4K]
 // Lee GEMINI_API_KEY (y opcional GEMINI_IMAGE_MODEL) del entorno o de .env
 import fs from "node:fs";
 import path from "node:path";
@@ -31,10 +31,14 @@ if (ri >= 0) {
   const mime = f.endsWith(".jpg") || f.endsWith(".jpeg") ? "image/jpeg" : f.endsWith(".webp") ? "image/webp" : "image/png";
   parts.push({ inline_data: { mime_type: mime, data: fs.readFileSync(f).toString("base64") } });
 }
+const opt = (f) => { const i = rest.indexOf(f); return i >= 0 ? rest[i + 1] : undefined; };
+const imageConfig = {};
+if (opt("--ar")) imageConfig.aspectRatio = opt("--ar");
+if (opt("--size")) imageConfig.imageSize = opt("--size");
 const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
   method: "POST",
   headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
-  body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ["IMAGE"] } }),
+  body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ["IMAGE"], ...(Object.keys(imageConfig).length && { imageConfig }) } }),
 });
 const j = await r.json();
 if (!r.ok) { console.error(JSON.stringify(j, null, 2)); process.exit(1); }
