@@ -255,3 +255,4 @@ footer p { font:italic clamp(1.7rem,3.4vw,3.4rem) var(--titulos); margin-bottom:
 .replay:hover,.replay:focus-visible { color:var(--oro-claro) }
 @media (orientation:portrait) { .film-video { transform:scale(1.6) } }
 .film-controls button { white-space:nowrap; font-size:.7rem; padding:.65rem 1rem }
+.send { background:var(--jade); color:var(--hueso); border-color:var(--jade) } .send[hidden] { display:none }

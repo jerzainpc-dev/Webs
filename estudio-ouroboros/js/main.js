@@ -215,7 +215,11 @@ form.addEventListener('submit',event=>{
   const message = 'Hola, Estudio Ouroboros. Soy '+nombre.trim()+'. Me interesa el servicio de '+servicio+' para el '+date+'. ¿Me pueden cotizar?';
   const whatsapp = new URL($('.pill').href);
   whatsapp.searchParams.set('text',message);
-  location.assign(whatsapp.href);
+  // A plain link the person taps works everywhere (also inside sandboxed previews), unlike a scripted redirect.
+  const send = $('.send');
+  send.href = whatsapp.href;
+  send.hidden = false;
+  send.focus();
 });
 
 // Intro film: the user's lens clip plays once per visit, then the site emerges from the open aperture.
