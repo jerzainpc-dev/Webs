@@ -8,7 +8,6 @@ const desktop = matchMedia('(min-width: 800px)');
 const stage = $('.opening');
 const hero = $('.hero');
 const lens = $('.lens');
-const clip = $('video');
 const manifesto = $('.manifest');
 const trigger = window.ScrollTrigger;
 if (window.gsap && trigger) gsap.registerPlugin(trigger);
@@ -36,24 +35,6 @@ document.addEventListener('keydown', event => {
 });
 matchMedia('(min-width:1040px)').addEventListener('change', () => menu(false));
 
-// The poster and both picture layers stay in place until a frame actually plays.
-function still() { lens.classList.remove('playing'); }
-clip.addEventListener('playing', () => {
-  if (motion.matches) clip.pause();
-  else lens.classList.add('playing');
-});
-for (const event of ['error','emptied','pause','abort']) clip.addEventListener(event, still);
-function playback() {
-  if (motion.matches || clip.error || !clip.getAttribute('src')) {
-    clip.pause();
-    still();
-  } else {
-    clip.play().then(() => {
-      if (!clip.paused && !motion.matches) lens.classList.add('playing');
-    }).catch(still);
-  }
-}
-playback();
 
 // Static flecks of light around the engraved ring.
 const dust = document.createElement('canvas');
@@ -236,3 +217,59 @@ form.addEventListener('submit',event=>{
   whatsapp.searchParams.set('text',message);
   location.assign(whatsapp.href);
 });
+
+// Intro film: the user's lens clip plays once per visit, then the site emerges from the open aperture.
+(() => {
+  const root = document.documentElement;
+  const film = $('.film');
+  const video = $('.film-video');
+  const sound = $('.film-sound');
+  const skip = $('.film-skip');
+  const intro = $('.intro');
+  let done = false, safety;
+
+  function arrive() {
+    intro.classList.remove('arrive');
+    void intro.offsetWidth;
+    intro.classList.add('arrive');
+  }
+  function end() {
+    if (done) return;
+    done = true;
+    clearTimeout(safety);
+    try { sessionStorage.setItem('ouroboros-intro', '1'); } catch (e) {}
+    film.classList.add('out');
+    arrive();
+    setTimeout(() => {
+      root.classList.remove('with-film');
+      film.classList.remove('out');
+      video.pause();
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }, 900);
+  }
+  function start() {
+    done = false;
+    root.classList.add('with-film');
+    video.currentTime = 0;
+    safety = setTimeout(end, 16000);
+    const p = video.play();
+    if (p) p.catch(end);
+    skip.focus({ preventScroll: true });
+  }
+
+  video.addEventListener('ended', end);
+  video.addEventListener('error', end, true);
+  skip.addEventListener('click', end);
+  sound.addEventListener('click', () => {
+    video.muted = !video.muted;
+    sound.setAttribute('aria-pressed', String(!video.muted));
+    sound.textContent = video.muted ? 'Activar sonido' : 'Silenciar';
+  });
+  film.addEventListener('keydown', e => { if (e.key === 'Escape') end(); });
+  $('.replay').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    start();
+  });
+
+  if (root.classList.contains('with-film')) start();
+})();

@@ -21,8 +21,23 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="js/main.js"></script>
+  <script>
+    try {
+      if (!sessionStorage.getItem('ouroboros-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('with-film');
+    } catch (e) {}
+  </script>
 </head>
 <body id="inicio">
+  <div class="film" role="dialog" aria-label="Intro de Estudio Ouroboros">
+    <video class="film-video" muted playsinline preload="auto" poster="assets/video/intro-lente-poster.jpg">
+      <source src="assets/video/intro-lente.mp4" type="video/mp4">
+    </video>
+    <div class="film-controls">
+      <button class="film-sound label" type="button" aria-pressed="false">Activar sonido</button>
+      <button class="film-skip label" type="button">Saltar intro <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="wa" viewBox="0 0 24 24">
@@ -45,7 +60,7 @@
     <nav id="menu" aria-label="Principal">
       <a href="#trabajos">Trabajos</a><a href="#proceso">El ciclo</a><a href="#servicios">Servicios</a><a href="#estudios">Para estudios</a><a href="#contacto">Contacto</a>
     </nav>
-    <a class="pill" aria-label="Contactar por WhatsApp" href="https://wa.me/52XXXXXXXXXX?text=Hola%2C%20Estudio%20Ouroboros.%20Quiero%20cotizar%20un%20recuerdo."><svg aria-hidden="true"><use href="#wa"/></svg><span>WhatsApp</span></a>
+    <a class="pill" aria-label="Contactar por WhatsApp" href="https://wa.me/522312071375?text=Hola%2C%20Estudio%20Ouroboros.%20Quiero%20cotizar%20un%20recuerdo."><svg aria-hidden="true"><use href="#wa"/></svg><span>WhatsApp</span></a>
     <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menú principal"></button>
   </header>
   <main>
@@ -65,7 +80,6 @@
             </svg>
             <picture><source type="image/webp" srcset="assets/img/emblema.webp"><img fetchpriority="high" src="assets/img/emblema.jpg" alt="Serpiente emplumada de oro y jade que se muerde la cola alrededor del lente solar"></picture>
             <picture class="sun"><source type="image/webp" srcset="assets/img/emblema.webp"><img src="assets/img/emblema.jpg" alt=""></picture>
-            <video muted playsinline autoplay loop poster="assets/img/emblema.webp" aria-hidden="true" src="assets/video/intro-lente.mp4"></video>
           </div>
           <h1 id="titulo">Estudio Ouroboros</h1>
           <p class="motto">Recuerdos que nunca terminan.</p>
@@ -154,13 +168,13 @@
         <p class="label">Para estudios fotográficos</p>
         <h2>Tu estudio dispara,<br><em>nosotros editamos.</em></h2>
         <ul><li>Retoque, color, cambios de fondo y videos de sesión</li><li>Precios por lote y entrega en 24 a 72 horas</li><li>Marca blanca para entregar con tu nombre</li><li>Prueba gratis con 3 fotos</li></ul>
-        <a class="cta" href="https://wa.me/52XXXXXXXXXX?text=Hola%2C%20tengo%20un%20estudio%20fotogr%C3%A1fico%20y%20quiero%20mi%20prueba%20gratis%20de%203%20fotos."><svg aria-hidden="true"><use href="#wa"/></svg>Pide tu prueba gratis</a>
+        <a class="cta" href="https://wa.me/522312071375?text=Hola%2C%20tengo%20un%20estudio%20fotogr%C3%A1fico%20y%20quiero%20mi%20prueba%20gratis%20de%203%20fotos."><svg aria-hidden="true"><use href="#wa"/></svg>Pide tu prueba gratis</a>
       </div>
     </section>
     <section id="contacto" class="section wrap contact">
       <div>
         <p class="label">Contacto</p><h2>¿Qué recuerdo<br>quieres <em>guardar?</em></h2>
-        <a class="cta" href="https://wa.me/52XXXXXXXXXX?text=Hola%2C%20Estudio%20Ouroboros.%20Quiero%20cotizar%20un%20recuerdo."><svg aria-hidden="true"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
+        <a class="cta" href="https://wa.me/522312071375?text=Hola%2C%20Estudio%20Ouroboros.%20Quiero%20cotizar%20un%20recuerdo."><svg aria-hidden="true"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
       </div>
       <form>
         <label>Nombre<input name="nombre" autocomplete="name" required maxlength="90" pattern=".*\S.*"></label>
@@ -177,6 +191,7 @@
     <img loading="lazy" width="84" height="84" src="assets/img/emblema-plano-512.png" alt="Estudio Ouroboros">
     <p>Lo que termina, vuelve a empezar.</p>
     <a class="label" href="#inicio">Volver al inicio ↑</a>
+    <button class="replay label" type="button">Ver de nuevo la intro ↺</button>
   </footer>
 </body>
 </html>
