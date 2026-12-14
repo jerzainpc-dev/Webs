@@ -255,7 +255,7 @@ form.addEventListener('submit',event=>{
     done = false;
     root.classList.add('with-film');
     video.currentTime = 0;
-    safety = setTimeout(end, 16000);
+    safety = setTimeout(end, 11000);
     const p = video.play();
     if (p) p.catch(end);
     skip.focus({ preventScroll: true });
