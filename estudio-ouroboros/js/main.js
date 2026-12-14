@@ -48,7 +48,7 @@ function scatter() {
   dust.width = w * ratio;
   dust.height = h * ratio;
   ctx.scale(ratio,ratio);
-  ctx.fillStyle = '#ebcb7a';
+  ctx.fillStyle = getComputedStyle(dust).getPropertyValue('--oro-claro').trim();
   for (let i = 0; i < w*h/3400; i++) {
     const x = Math.random()*w, y = Math.random()*h;
     ctx.globalAlpha = Math.random()*.6;
@@ -59,24 +59,19 @@ function scatter() {
 }
 new ResizeObserver(scatter).observe($('.intro'));
 
-// Preserve the original wording and inline emphasis for screen readers.
+// Keep each phrase intact for screen readers as its words appear.
 const words = [];
 for (const p of manifesto.querySelectorAll('p')) {
   p.setAttribute('role','group');
   p.setAttribute('aria-label',p.textContent);
-  for (const node of [p,...p.querySelectorAll('em')]) {
-    for (const child of [...node.childNodes]) {
-      if (child.nodeType !== Node.TEXT_NODE) continue;
-      child.replaceWith(...child.data.split(/(\s+)/).map(part => {
-        if (!part.trim()) return part;
-        const span = document.createElement('span');
-        span.textContent = part;
-        span.setAttribute('aria-hidden','true');
-        words.push(span);
-        return span;
-      }));
-    }
-  }
+  p.replaceChildren(...p.textContent.split(/(\s+)/).map(part => {
+    if (!part.trim()) return part;
+    const span = document.createElement('span');
+    span.textContent = part;
+    span.setAttribute('aria-hidden','true');
+    words.push(span);
+    return span;
+  }));
 }
 const clamp = n => Math.min(1,Math.max(0,n));
 const ease = n => 1 - (1-clamp(n))**3;
@@ -147,7 +142,6 @@ function illuminate() {
 let frame;
 function update() {
   frame = null;
-  header.classList.toggle('scrolled',scrollY>20);
   if (stage.classList.contains('native')) reveal(clamp(scrollY/(stage.offsetHeight-hero.offsetHeight)));
   illuminate();
 }
@@ -160,7 +154,7 @@ new ResizeObserver(() => {
   }
   schedule();
 }).observe(hero);
-motion.addEventListener('change',()=>{ playback(); setup(); });
+motion.addEventListener('change',()=>{ setup(); });
 setup();
 
 $('.discover').addEventListener('click',event=>{
@@ -221,6 +215,18 @@ form.addEventListener('submit',event=>{
   send.hidden = false;
   send.focus();
 });
+
+// The flat emblem already has the serpent's head at the top.
+const seal = $('footer img');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (!motion.matches) seal.classList.add('turn-once');
+  });
+  observer.observe(seal);
+}
+motion.addEventListener('change', () => seal.classList.remove('turn-once'));
 
 // Intro film: the user's lens clip plays once per visit, then the site emerges from the open aperture.
 (() => {
