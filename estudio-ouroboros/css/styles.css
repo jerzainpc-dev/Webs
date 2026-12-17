@@ -294,3 +294,11 @@ footer p { font:italic clamp(1.7rem,3.4vw,3.4rem) var(--titulos); margin-bottom:
 @media (orientation:portrait) { .film-video { transform:scale(1.6) } }
 
 button:disabled,[aria-disabled=true] { opacity:.5; cursor:not-allowed }
+
+/* El sello: el anillo del logo se cierra conforme se recorre la página */
+.seal { position:relative; display:inline-grid; place-items:center }
+.seal svg { position:absolute; inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); transform:rotate(-90deg); overflow:visible }
+.seal circle { fill:none; stroke:var(--oro-claro); stroke-width:1.5; stroke-linecap:round; stroke-dasharray:150.8; stroke-dashoffset:calc(150.8 * (1 - var(--recorrido, 0))); opacity:.85; transition:stroke-dashoffset .25s linear }
+.seal.closed circle { stroke:var(--jade-luz); animation:sello 1.2s var(--ease) }
+@keyframes sello { 40% { stroke-width:3 } }
+@media (prefers-reduced-motion: reduce) { .seal circle { transition:none } .seal.closed circle { animation:none } }

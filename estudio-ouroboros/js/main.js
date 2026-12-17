@@ -145,7 +145,16 @@ function update() {
   if (stage.classList.contains('native')) reveal(clamp(scrollY/(stage.offsetHeight-hero.offsetHeight)));
   illuminate();
 }
-function schedule() { frame ||= requestAnimationFrame(update); }
+const ring = document.querySelector('.seal');
+function trace() {
+  if (!ring) return;
+  const total = document.documentElement.scrollHeight - innerHeight;
+  const amount = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0;
+  ring.style.setProperty('--recorrido', amount.toFixed(4));
+  ring.classList.toggle('closed', amount > .995);
+}
+function schedule() { frame ||= requestAnimationFrame(() => { update(); trace(); }); }
+trace();
 addEventListener('scroll',schedule,{passive:true});
 new ResizeObserver(() => {
   if (!motion.matches) {
