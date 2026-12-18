@@ -1,3 +1,11 @@
 .env
 node_modules/
 .DS_Store
+# Skills externas: se instalan con scripts/instalar-skills.sh
+.claude/skills/impeccable/
+.claude/skills/hallmark/
+.claude/skills/taste-skill/
+.claude/skills/taste-copywriting/
+.claude/agents/impeccable-*.md
+.impeccable/
+.taste-skill/
